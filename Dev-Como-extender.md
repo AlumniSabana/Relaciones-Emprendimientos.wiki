@@ -67,7 +67,7 @@ Hoy solo existe `/api/chat`. El plugin de desarrollo está **fijado a esa ruta**
 
 ## 9. Cambiar el modelo de IA
 
-Edita la lista `MODELS` de [`web/api/chat.ts`](https://github.com/AlumniSabana/Relaciones-Emprendimientos/blob/main/web/api/chat.ts) (o define `GEMINI_MODEL`). Lista los modelos disponibles para tu llave con la API de modelos de Google antes de fijarlos: se retiran y se saturan con frecuencia. Prueba con una pregunta real y revisa el log del servidor (`chat: <modelo> <estado>`).
+Edita la lista `MODELS` de [`web/api/chat.ts`](https://github.com/AlumniSabana/Relaciones-Emprendimientos/blob/main/web/api/chat.ts) (o define `GEMINI_MODEL`). Lista los modelos disponibles para tu llave con la API de modelos de Google antes de fijarlos: se retiran y se saturan con frecuencia. Prueba con una pregunta real y revisa el log del servidor (`chat: <modelo> <estado>` y `chat: <modelo> tokens=… en caché=…`). Cada modelo tiene su propio caché implícito: tras un cambio, la primera pregunta vuelve a procesar todo el catálogo.
 
 ## 10. Migraciones
 

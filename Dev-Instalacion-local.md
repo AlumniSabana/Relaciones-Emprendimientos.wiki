@@ -25,12 +25,14 @@ npm run dev       # servidor de desarrollo en http://localhost:5173
 Otros comandos (desde `web/`):
 
 ```bash
-npm test          # Vitest: 22 archivos, 199 pruebas (≈40 s)
+npm test          # Vitest: 24 archivos, 210 pruebas (≈45 s)
 npm run build     # tsc --noEmit + vite build → web/dist
 npm run preview   # sirve web/dist
 ```
 
-`npm ci` termina con un aviso de **6 vulnerabilidades** (2 críticas, 1 alta, 3 moderadas), todas en dependencias de desarrollo (vite, vitest y sus dependencias); `npm audit --omit=dev` no encuentra ninguna en producción. Ver [Problemas conocidos](Dev-Problemas-conocidos).
+`npm audit` informa **0 vulnerabilidades** (desarrollo y producción) con Vite 7 y Vitest 4.
+
+> **Si cambias dependencias** necesitas **npm ≥ 11**: con npm 10.9.3 `npm install` falla con `Cannot read properties of null (reading 'edgesOut')` al resolver las dependencias *peer* de Vitest 4. Se resolvió con `npx -y npm@11 install` (npm 11 avisa de que `esbuild` tiene un script de instalación; es solo informativo). `npm ci`, que es lo que usa el CI, **sí funciona con npm 10** (verificado en una copia limpia).
 
 ### El asistente en local
 
@@ -67,7 +69,7 @@ El procedimiento para sumar un Excel nuevo está en [Datos y procesamiento](Dev-
 
 ## Resultado verificado
 
-En una copia limpia del árbol de trabajo (sin `node_modules`): `npm ci` → `npm test` 199/199 → `npm run build` correcto → `pytest` 161/161 → `certify.py` 15/15 → cada script de `tools/` corrió sin error y `build_graph.py`/`build_matches.py` reprodujeron los JSON versionados (solo cambia el campo `generated`, la fecha). El servidor de desarrollo respondió `200` en `/`.
+En una copia limpia del árbol de trabajo (sin `node_modules`): `npm ci` → `npm test` 210/210 → `npm run build` correcto → `pytest` 161/161 → `certify.py` 15/15 → cada script de `tools/` corrió sin error y `build_graph.py`/`build_matches.py` reprodujeron los JSON versionados (solo cambia el campo `generated`, la fecha). El servidor de desarrollo respondió `200` en `/`.
 
 ## Errores típicos de arranque
 
@@ -78,6 +80,7 @@ En una copia limpia del árbol de trabajo (sin `node_modules`): `npm ci` → `np
 | El puerto 5173 está ocupado | Otro proceso lo usa | `npm run dev` elige el siguiente puerto libre; con `--strictPort` falla (así lo invoca `.claude/launch.json`) |
 | La página se recarga entera al editar `web/api/*.ts` | El plugin de Vite carga esa función con `ssrLoadModule` y Vite no la actualiza en caliente | Esperado; pierde el estado de la pantalla |
 | `ModuleNotFoundError: No module named 'pytest'` al importar `tests/test_clean_new_companies.py` fuera de pytest | Ese archivo importa `pytest` | Agregar `--with pytest` al comando de `uv run` |
+| `npm install` falla con `Cannot read properties of null (reading 'edgesOut')` | Error de npm 10.9.3 al cambiar dependencias | `npx -y npm@11 install`; para solo instalar usa `npm ci` |
 | `error: No module named 'sklearn'` | Falta `--with scikit-learn` en `uv run` | Usar los comandos de arriba tal cual |
 
 ### Windows

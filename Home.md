@@ -26,6 +26,6 @@ Esta wiki es **solo para desarrolladores**: explica cómo está construido el pr
 
 ## Cómo se verificó este manual
 
-Los comandos de instalación, pruebas, compilación y ejecución de los scripts se corrieron en una **copia limpia del árbol de trabajo** (sin `node_modules` ni archivos ignorados) en Windows 11 con Node 22.20.0, npm 10.9.3, Python 3.13.5 y uv 0.8.14. Resultado: `npm ci`, `npm test` (199 pruebas), `npm run build`, `pytest` (161 pruebas), `tools/certify.py` (15 de 15) y cada script de `tools/` funcionaron. La función `/api/chat` se probó sin llave (responde 503) y con llave (responde 400 a una petición vacía y respuestas reales de Gemini en algunas pruebas).
+Los comandos de instalación, pruebas, compilación y ejecución de los scripts se corrieron en una **copia limpia del árbol de trabajo** (sin `node_modules` ni archivos ignorados) en Windows 11 con Node 22.20.0, npm 10.9.3, Python 3.13.5 y uv 0.8.14. Resultado: `npm ci`, `npm test` (210 pruebas), `npm run build`, `pytest` (161 pruebas), `tools/certify.py` (15 de 15) y cada script de `tools/` funcionaron. La función `/api/chat` se probó sin llave (responde 503) y con llave (responde 400 a una petición vacía y respuestas reales de Gemini en algunas pruebas).
 
 Quedó **sin verificar** (no hay acceso desde este entorno): la configuración real del proyecto en Vercel, la ejecución del workflow de GitHub Actions, macOS y Linux, y Python 3.11 (el CI configura 3.12; se probó 3.13.5). Cada página marca explícitamente lo no verificado.

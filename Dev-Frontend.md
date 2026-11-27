@@ -5,7 +5,7 @@
 | Pieza | Detalle | Archivo |
 |---|---|---|
 | React 18.3 + TypeScript 5 (estricto) | Una sola pantalla, **sin router** | [`web/package.json`](https://github.com/AlumniSabana/Relaciones-Emprendimientos/blob/main/web/package.json), [`web/tsconfig.json`](https://github.com/AlumniSabana/Relaciones-Emprendimientos/blob/main/web/tsconfig.json) |
-| Vite 5 | Servidor de desarrollo, compilación y Vitest | [`web/vite.config.ts`](https://github.com/AlumniSabana/Relaciones-Emprendimientos/blob/main/web/vite.config.ts) |
+| Vite 7 (y Vitest 4) | Servidor de desarrollo, compilación y pruebas | [`web/vite.config.ts`](https://github.com/AlumniSabana/Relaciones-Emprendimientos/blob/main/web/vite.config.ts) |
 | d3-force, d3-zoom, d3-selection | Disposición del grafo (fuerzas) y zoom/arrastre directo sobre el SVG. **No** se usa d3 para dibujar: React dibuja los nodos | [`web/src/lib/layout.ts`](https://github.com/AlumniSabana/Relaciones-Emprendimientos/blob/main/web/src/lib/layout.ts), [`web/src/components/Graph.tsx`](https://github.com/AlumniSabana/Relaciones-Emprendimientos/blob/main/web/src/components/Graph.tsx) |
 | `@fontsource-variable/libre-franklin` y `playfair-display` | Tipografías empaquetadas (no se piden a Google) | [`web/src/main.tsx`](https://github.com/AlumniSabana/Relaciones-Emprendimientos/blob/main/web/src/main.tsx) |
 | CSS plano con variables | Sin Tailwind ni CSS-in-JS | [`web/src/styles.css`](https://github.com/AlumniSabana/Relaciones-Emprendimientos/blob/main/web/src/styles.css), [`web/src/panels.css`](https://github.com/AlumniSabana/Relaciones-Emprendimientos/blob/main/web/src/panels.css) |
@@ -62,7 +62,7 @@ Cuando hay filtro activo, **grafo, búsqueda, leyenda, asistente y matches traba
 
 - **Disposición.** `computeLayout` corre d3-force síncrono: 120 pasos, semilla fija (generador congruencial), fuerza radial por `rank` (las empresas con más campos con dato quedan al centro), `forceLink`, `forceManyBody` y `forceCollide`. Luego `equalizeAngles` reparte los ángulos por anillos para que el grafo quede parejo. El radio crece con la raíz cuadrada del número de empresas (`layoutRadius`).
 - **Zoom y arrastre.** `d3-zoom` se aplica directo al grupo SVG; **no pasa por el estado de React** (si pasara, cada movimiento volvería a dibujar ~600 nodos). El factor de zoom se publica en la variable CSS `--k` para que las etiquetas conserven tamaño en pantalla (`font-size: calc(12px / var(--k))`).
-- **Encuadre.** Se hace una sola vez, cuando el SVG tiene tamaño, y de nuevo al cambiar el grafo (filtros). Ver el problema asociado en [Problemas conocidos](Dev-Problemas-conocidos).
+- **Encuadre.** Un `ResizeObserver` vigila el lienzo todo el tiempo. Se encuadra cuando el SVG tiene tamaño por primera vez, al cambiar el grafo (filtros) y al redimensionar **mientras la persona no haya movido la vista**. Si ya la movió (rueda o arrastre: el evento de d3-zoom trae `sourceEvent`) o se centró una empresa, un cambio de tamaño conserva el mismo centro y el mismo zoom (se desplaza media diferencia de ancho y de alto). La bandera es `touchedRef` en [`Graph.tsx`](https://github.com/AlumniSabana/Relaciones-Emprendimientos/blob/main/web/src/components/Graph.tsx); un encuadre del programa (`fit`) la apaga.
 - **Selecciones.** Empresa: ella y sus vecinas con el color de su sector. Sector: todas las empresas del sector y sus conexiones internas, con el nombre de las 10 de `rank` más bajo. Grupo: las empresas del asistente, todas con nombre. Lo demás va a un grupo `.dimmed` (opacidad 0,35 y desenfoque).
 - **Aristas de respaldo** (`fallback: true`) se dibujan punteadas.
 
@@ -101,4 +101,4 @@ Los tokens están en `:root` de [`styles.css`](https://github.com/AlumniSabana/R
 
 ## Pruebas del frontend
 
-Ver [Pruebas automáticas](Dev-Pruebas-automaticas). Las pruebas de componentes usan jsdom, que **no calcula diseño**: el encuadre real, el zoom y los estilos no se prueban ahí.
+Ver [Pruebas automáticas](Dev-Pruebas-automaticas). Las pruebas de componentes usan jsdom, que **no calcula diseño**: el zoom real y los estilos no se prueban ahí (el encuadre sí, con un tamaño de lienzo y un `ResizeObserver` simulados en `Graph.resize.test.tsx`).

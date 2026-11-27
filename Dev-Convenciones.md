@@ -11,7 +11,7 @@ Solo se documenta lo que se observa de forma consistente en el repositorio.
 
 - **TypeScript estricto** (`"strict": true`); las comprobaciones de tipos corren en `npm run build`. **No hay ESLint ni Prettier configurados** (no están en `web/package.json`); el formato observado es comillas dobles, punto y coma, comas finales y líneas de hasta ≈120 caracteres.
 - Python sin formateador ni linter configurados; funciones con docstring en español, comentarios que explican el **porqué**.
-- Los atajos con límite conocido se marcan con un comentario `shortcut: <límite>, <cuándo mejorar>` (7 en el código, p. ej. en `web/api/chat.ts` y `tools/build_graph.py`). Búscalos con `grep -rn "shortcut:"` antes de reemplazar una solución provisional.
+- Los atajos con límite conocido se marcan con un comentario `shortcut: <límite>, <cuándo mejorar>` (8 en el código, p. ej. en `web/api/chat.ts` y `tools/build_graph.py`). Búscalos con `grep -rn "shortcut:"` antes de reemplazar una solución provisional.
 - La lógica sin React va en `web/src/lib/` y los componentes en `web/src/components/`; los scripts de Python se importan entre sí como módulos (`sys.path.insert(0, …/tools)`).
 
 ## Datos

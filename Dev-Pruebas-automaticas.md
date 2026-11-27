@@ -5,7 +5,7 @@ El repositorio tiene dos suites y un workflow de CI.
 | Suite | Herramienta | Dónde | Cuántas | Cómo correrla |
 |---|---|---|---|---|
 | Python | pytest | [`tests/`](https://github.com/AlumniSabana/Relaciones-Emprendimientos/tree/main/tests) | 161 | `uv run --with pytest --with pandas --with scikit-learn --with openpyxl pytest -q` (desde la raíz) |
-| Web | Vitest 2 + Testing Library + jsdom | [`web/src/__tests__/`](https://github.com/AlumniSabana/Relaciones-Emprendimientos/tree/main/web/src/__tests__) | 199 (22 archivos) | `npm test` (desde `web/`) |
+| Web | Vitest 4 + Testing Library + jsdom | [`web/src/__tests__/`](https://github.com/AlumniSabana/Relaciones-Emprendimientos/tree/main/web/src/__tests__) | 210 (24 archivos) | `npm test` (desde `web/`) |
 | Certificación de relaciones | `tools/certify.py` | sobre los datos reales | 15 comprobaciones | `uv run --with pandas --with scikit-learn python tools/certify.py` |
 | Tipos | `tsc --noEmit` | dentro de `npm run build` | — | `npm run build` |
 
@@ -19,12 +19,14 @@ Todas pasaron en una copia limpia del árbol de trabajo. Ninguna prueba usa red,
 | Matches y catálogo | `tests/test_build_matches.py` (3) | Filtro de filas inválidas, oferta, formato de línea del catálogo |
 | Certificación | `tests/test_certify.py` (24) | Cada prueba **falla** cuando debe, veredictos automáticos, cola de revisión, `register` sin reescribir el archivo, y **los datos reales pasan todo** |
 | Excel nuevo | `tests/test_clean_new_companies.py` (18), `tests/test_update_data.py` (8) | Lectura y limpieza del Excel, prefijo del ID, dedupe por ID y nombre, voto de sector, `append_rows` (fin de línea), idempotencia, `--dry-run` |
-| Grafo (UI) | `Graph.selection.test.tsx`, `Graph.group.test.tsx`, `layout.test.ts` | Colores y atenuado por selección, sector, grupo del asistente, etiquetas, encuadre, disposición |
+| Grafo (UI) | `Graph.selection.test.tsx`, `Graph.group.test.tsx`, `Graph.resize.test.tsx`, `layout.test.ts` | Colores y atenuado por selección, sector, grupo del asistente, etiquetas, encuadre, disposición y **reencuadre al redimensionar** (se simulan el tamaño del lienzo y el `ResizeObserver`; dos de sus pruebas fallan sin el arreglo) |
 | Búsqueda y filtros | `search*.test.ts*`, `Search.test.tsx`, `filters*.test.ts*`, `Filters.test.tsx`, `connections.test.ts` | Orden de resultados, fragmentos, filtros combinados, opciones con conteo, filtro de conexiones |
 | Tarjeta y enlaces | `Card.test.tsx`, `links.test.ts` | Campos mostrados, enlaces `http(s)` seguros, `nolink`, valores peligrosos |
-| Asistente | `Chat.test.tsx`, `chat.api.test.ts` | Envío y historial, errores, ids descartados, resaltado en el grafo; limpieza de mensajes y respuesta del modelo (`web/api/_chat.ts`) |
+| Asistente | `Chat.test.tsx`, `chat.api.test.ts`, `chat.handler.test.ts` | Envío y historial, errores, ids descartados, resaltado en el grafo; limpieza de mensajes y respuesta del modelo (`web/api/_chat.ts`); **handler `POST /api/chat` con `fetch` simulado**: 503 sin llave, 400 sin pregunta, ids válidos, llave en cabecera, catálogo como prefijo idéntico (caché), modelo preferido, registro de tokens en caché, error de llave sin reintentos |
 | Matches | `Matches.test.tsx`, `matches.test.ts` | Relación invertida, orden por afinidad, decisiones guardadas, `matches.json` real consistente |
 | Otros | `Welcome.test.tsx`, `header.test.tsx`, `Legend.test.tsx`, `LineKey.test.tsx`, `reset.test.tsx`, `sector-search.test.tsx` | Ventana de instrucciones, barra superior, leyenda, reinicio de la selección |
+
+**Tiempos.** Las pruebas que montan `<App />` calculan la disposición de ~600 nodos y tardan ≈5 s cada una, por eso `vite.config.ts` fija `testTimeout: 20_000` y la prueba de matches espera hasta 10 s la carga diferida del panel.
 
 `web/src/setupTests.ts` marca la guía de uso como "ya vista" antes de cada prueba (`localStorage`), salvo en `Welcome.test.tsx` que la limpia.
 
@@ -32,9 +34,9 @@ Todas pasaron en una copia limpia del árbol de trabajo. Ninguna prueba usa red,
 
 Esto no es deliberado en todos los casos; es el estado real:
 
-- El **handler `POST` de `web/api/chat.ts`** (modelos, reintentos, códigos de estado) y la llamada real a Gemini: solo se prueba su lógica pura (`_chat.ts`).
+- La **llamada real a Gemini**: el handler se prueba con `fetch` simulado; el comportamiento del caché de Google solo se comprobó a mano con la API real. Tampoco se prueban el plazo total de 52 s ni la espera entre rondas de reintentos.
 - El **plugin de desarrollo** de `vite.config.ts`.
-- **Navegador real:** jsdom no calcula diseño, así que el encuadre del grafo, el zoom, los estilos y la composición de paneles se comprobaron a mano.
+- **Navegador real:** jsdom no calcula diseño, así que el zoom real, los estilos y la composición de paneles se comprobaron a mano (el encuadre al redimensionar se probó además en el navegador integrado: de 620×586 a 1120×736 el centro quedó en la mitad exacta).
 - La **orquestación** de los scripts: `update_data.rebuild()`, y los `main()` de `certify.py`, `build_matches.py`, `export_excel.py` y `build_graph.py` no tienen pruebas; se corrieron a mano para esta documentación.
 - El **cuaderno** `Data_relaciones.ipynb` y la revisión de enlaces web.
 - El **workflow de CI** en sí (nunca se vio correr).
